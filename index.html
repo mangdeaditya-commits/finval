@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinVal Pro - Dashboard Analisis Bisnis</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Navigasi utama">
+      <div class="brand">
+        <div class="brand-mark">FV</div>
+        <div>
+          <p>FinVal Pro</p>
+          <span>Business Analytics</span>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <a href="#dashboard" class="active">Dashboard</a>
+        <a href="#input">Input Bisnis</a>
+        <a href="#grafik">Grafik</a>
+        <a href="#laporan">Laporan</a>
+      </nav>
+
+      <div class="sidebar-panel">
+        <span>Status Analisis</span>
+        <strong id="sidebarStatus">Menunggu data</strong>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Fintech valuation dashboard</p>
+          <h1>Analisis laba, pelanggan, dan valuasi bisnis otomatis</h1>
+        </div>
+        <button class="print-btn" id="printReport" type="button">Cetak PDF</button>
+      </header>
+
+      <section class="metrics-grid" id="dashboard" aria-label="Ringkasan dashboard">
+        <article class="metric-card">
+          <span>Total Pendapatan</span>
+          <strong id="totalRevenue">Rp0</strong>
+          <small>Revenue tahunan</small>
+        </article>
+        <article class="metric-card">
+          <span>Total Biaya</span>
+          <strong id="totalCost">Rp0</strong>
+          <small>Biaya operasional</small>
+        </article>
+        <article class="metric-card success">
+          <span>Total Laba Bersih</span>
+          <strong id="netProfit">Rp0</strong>
+          <small>Pendapatan - biaya</small>
+        </article>
+        <article class="metric-card">
+          <span>Jumlah Pelanggan</span>
+          <strong id="customerCount">0</strong>
+          <small>Pelanggan aktif</small>
+        </article>
+        <article class="metric-card">
+          <span>Pertumbuhan Bisnis</span>
+          <strong id="growthRate">0%</strong>
+          <small>YoY growth</small>
+        </article>
+        <article class="metric-card valuation">
+          <span>Business Valuation</span>
+          <strong id="businessValuation">Rp0</strong>
+          <small id="businessCategory">Belum dihitung</small>
+        </article>
+      </section>
+
+      <section class="workspace">
+        <form class="input-panel" id="businessForm">
+          <div class="section-heading" id="input">
+            <p class="eyebrow">Input data bisnis</p>
+            <h2>Profil Perusahaan</h2>
+          </div>
+
+          <label>
+            Nama Perusahaan
+            <input id="companyName" type="text" placeholder="Contoh: PT Finovasi Digital" required />
+          </label>
+
+          <div class="form-grid">
+            <label>
+              Pendapatan Tahunan
+              <input id="annualRevenue" type="number" min="0" placeholder="2500000000" required />
+            </label>
+            <label>
+              Total Biaya Operasional
+              <input id="operationalCost" type="number" min="0" placeholder="1200000000" required />
+            </label>
+            <label>
+              Total Aset
+              <input id="totalAssets" type="number" min="0" placeholder="800000000" required />
+            </label>
+            <label>
+              Pelanggan Aktif
+              <input id="activeCustomers" type="number" min="1" placeholder="1250" required />
+            </label>
+            <label>
+              Pertumbuhan Bisnis (%)
+              <input id="businessGrowth" type="number" min="-100" step="0.1" placeholder="18" required />
+            </label>
+            <label>
+              Lama Usaha (tahun)
+              <input id="businessAge" type="number" min="0" step="0.5" placeholder="3" required />
+            </label>
+          </div>
+
+          <div class="button-row">
+            <button class="primary-btn" type="submit">Hitung</button>
+            <button class="secondary-btn" id="resetData" type="button">Reset Data</button>
+          </div>
+        </form>
+
+        <aside class="analysis-panel">
+          <div class="section-heading">
+            <p class="eyebrow">Analisis pelanggan</p>
+            <h2 id="companyTitle">Perusahaan belum dipilih</h2>
+          </div>
+
+          <div class="analysis-list">
+            <div>
+              <span>Jumlah Pelanggan</span>
+              <strong id="analysisCustomers">0</strong>
+            </div>
+            <div>
+              <span>Pendapatan / Pelanggan</span>
+              <strong id="revenuePerCustomer">Rp0</strong>
+            </div>
+            <div>
+              <span>Kontribusi / Pelanggan</span>
+              <strong id="customerContribution">0%</strong>
+            </div>
+          </div>
+
+          <div class="valuation-box">
+            <span>Kategori Bisnis</span>
+            <strong id="categoryBox">Belum dihitung</strong>
+            <p id="categoryHint">Masukkan data keuangan untuk melihat klasifikasi valuasi.</p>
+          </div>
+        </aside>
+      </section>
+
+      <section class="chart-section" id="grafik">
+        <div class="section-heading">
+          <p class="eyebrow">Grafik interaktif</p>
+          <h2>Performa Keuangan</h2>
+        </div>
+        <div class="chart-grid">
+          <article class="chart-card">
+            <h3>Pendapatan</h3>
+            <div class="chart-frame">
+              <canvas id="revenueChart"></canvas>
+            </div>
+          </article>
+          <article class="chart-card">
+            <h3>Laba Bersih</h3>
+            <div class="chart-frame">
+              <canvas id="profitChart"></canvas>
+            </div>
+          </article>
+          <article class="chart-card">
+            <h3>Aset</h3>
+            <div class="chart-frame">
+              <canvas id="assetsChart"></canvas>
+            </div>
+          </article>
+          <article class="chart-card">
+            <h3>Valuasi</h3>
+            <div class="chart-frame">
+              <canvas id="valuationChart"></canvas>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="report-section" id="laporan">
+        <div class="section-heading">
+          <p class="eyebrow">Laporan otomatis</p>
+          <h2>Ringkasan Eksekutif</h2>
+        </div>
+        <div class="report-grid">
+          <article>
+            <h3>Ringkasan Kondisi Bisnis</h3>
+            <p id="conditionReport">Data belum dihitung. Isi formulir untuk menghasilkan ringkasan otomatis.</p>
+          </article>
+          <article>
+            <h3>Analisis Keuangan</h3>
+            <p id="financeReport">Analisis laba, aset, dan efisiensi akan tampil setelah perhitungan selesai.</p>
+          </article>
+          <article>
+            <h3>Rekomendasi Pengembangan</h3>
+            <p id="recommendationReport">Rekomendasi strategi akan disesuaikan dengan kondisi bisnis.</p>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
